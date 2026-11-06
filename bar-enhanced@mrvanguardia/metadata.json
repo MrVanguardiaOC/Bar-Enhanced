@@ -7,7 +7,7 @@
   "gettext-domain": "bar-enhanced",
   "name": "Bar Enhanced",
   "settings-schema": "org.gnome.shell.extensions.bar-enhanced",
-  "shell-version": ["50", "51"],
+  "shell-version": ["49","50", "51"],
   "url": "https://github.com/mrvanguardia/bar-enhanced",
   "uuid": "bar-enhanced@mrvanguardia",
   "version": 51,
