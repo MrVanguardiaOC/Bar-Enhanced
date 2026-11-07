@@ -32,11 +32,7 @@ import { fillVitalsPreferences } from './vitals-prefs.js';
 import { fillBluetoothBatteryPreferences } from './bluetooth-battery-prefs.js';
 import { fillHydroWidgetsPreferences } from './hydro-widgets-prefs.js';
 import { openWallpaperStoreModal } from './wallpaper-store-prefs.js';
-
-// Keys never taken from an imported profile: runtime flags, and backups of
-// the user's own themes/colors that only make sense on the machine they came from.
-const PROFILE_IMPORT_SKIP_KEYS = ['import-export', 'default-font', 'pywal-backup',
-    'yaru-gtk-backup', 'yaru-icon-backup'];
+import { formatTxtSection, compareKeys, orderKeys, isKeyExcludedFromProfile, isSchemaExcludedFromProfile } from './profile-organizer.js';
 
 Gio._promisify(Gio.File.prototype, 'query_info_async', 'query_info_finish');
 Gio._promisify(Gio.File.prototype, 'make_directory_async', 'make_directory_finish');
@@ -1779,16 +1775,27 @@ class BarEnhancedPrefs {
     _getSortedKeys(settings, excludedKeys = []) {
         return settings.list_keys()
             .filter(key => !excludedKeys.includes(key))
-            .sort((a, b) => a.localeCompare(b));
+            .sort(compareKeys);
     }
 
-    _sortProfileValue(value) {
+    // Keys that belong in an exported profile (no personal or internal data).
+    _getProfileKeys(schemaId, settings) {
+        return settings.list_keys()
+            .filter(key => !isKeyExcludedFromProfile(schemaId, key))
+            .sort(compareKeys);
+    }
+
+    // `keepOrderDepth` levels keep the insertion order chosen by the exporter
+    // (sections, then organizer-ordered keys); deeper objects are sorted.
+    _sortProfileValue(value, keepOrderDepth = 0) {
         if (Array.isArray(value))
-            return value.map(item => this._sortProfileValue(item));
+            return value.map(item => this._sortProfileValue(item, keepOrderDepth - 1));
         if (value && typeof value === 'object') {
-            return Object.fromEntries(Object.keys(value)
-                .sort((a, b) => a.localeCompare(b))
-                .map(key => [key, this._sortProfileValue(value[key])]));
+            const keys = Object.keys(value);
+            if (keepOrderDepth <= 0)
+                keys.sort((a, b) => a.localeCompare(b));
+            return Object.fromEntries(keys
+                .map(key => [key, this._sortProfileValue(value[key], keepOrderDepth - 1)]));
         }
         return value;
     }
@@ -1822,7 +1829,7 @@ class BarEnhancedPrefs {
                                 mainData = data;
                             }
                             Object.keys(mainData).forEach(k => {
-                                if (allKeys.includes(k) && !PROFILE_IMPORT_SKIP_KEYS.includes(k)) {
+                                if (allKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.bar-enhanced', k)) {
                                     this._setTypedValue(this._settings, k, mainData[k]);
                                 }
                             });
@@ -1834,7 +1841,7 @@ class BarEnhancedPrefs {
                                     const dockSettings = this._extension.getSettings('org.gnome.shell.extensions.bar-enhanced.dash-to-dock');
                                     const dockKeys = dockSettings.list_keys();
                                     Object.keys(dockData).forEach(k => {
-                                        if (dockKeys.includes(k)) {
+                                        if (dockKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.bar-enhanced.dash-to-dock', k)) {
                                             this._setTypedValue(dockSettings, k, dockData[k]);
                                         }
                                     });
@@ -1850,7 +1857,7 @@ class BarEnhancedPrefs {
                                     const niSettings = this._extension.getSettings('org.gnome.shell.extensions.notification-icons');
                                     const niKeys = niSettings.list_keys();
                                     Object.keys(niData).forEach(k => {
-                                        if (niKeys.includes(k)) {
+                                        if (niKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.notification-icons', k)) {
                                             this._setTypedValue(niSettings, k, niData[k]);
                                         }
                                     });
@@ -1866,7 +1873,7 @@ class BarEnhancedPrefs {
                                     const musicSettings = this._extension.getSettings('org.gnome.shell.extensions.dynamic-music-pill');
                                     const musicKeys = musicSettings.list_keys();
                                     Object.keys(musicData).forEach(k => {
-                                        if (musicKeys.includes(k)) {
+                                        if (musicKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.dynamic-music-pill', k)) {
                                             this._setTypedValue(musicSettings, k, musicData[k]);
                                         }
                                     });
@@ -1881,7 +1888,7 @@ class BarEnhancedPrefs {
                                     const vitalsSettings = this._extension.getSettings('org.gnome.shell.extensions.vitals');
                                     const vitalsKeys = vitalsSettings.list_keys();
                                     Object.keys(vitalsData).forEach(k => {
-                                        if (vitalsKeys.includes(k)) {
+                                        if (vitalsKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.vitals', k)) {
                                             this._setTypedValue(vitalsSettings, k, vitalsData[k]);
                                         }
                                     });
@@ -1929,11 +1936,13 @@ class BarEnhancedPrefs {
 
                             const lines = rawContent.split('\n');
                             let currentSettings = this._settings;
+                            let currentSchemaId = 'org.gnome.shell.extensions.bar-enhanced';
 
                             lines.forEach(line => {
                                 line = line.trim();
                                 if (line.startsWith('[') && line.endsWith(']')) {
                                     const section = line.substring(1, line.length - 1).trim();
+                                    currentSchemaId = section;
                                     if (section === 'org.gnome.shell.extensions.bar-enhanced') {
                                         currentSettings = this._settings;
                                     } else if (section === 'org.gnome.shell.extensions.bar-enhanced.dash-to-dock') {
@@ -1958,7 +1967,7 @@ class BarEnhancedPrefs {
                                     try {
                                         const variant = GLib.Variant.parse(null, value, null, null);
                                         if (currentSettings.list_keys().includes(key) &&
-                                            !(currentSettings === this._settings && PROFILE_IMPORT_SKIP_KEYS.includes(key))) {
+                                            !isKeyExcludedFromProfile(currentSchemaId, key)) {
                                             currentSettings.set_value(key, variant);
                                         }
                                     } catch (e) {
@@ -1988,6 +1997,7 @@ class BarEnhancedPrefs {
             transient_for: window,
             title: T('Export Format'),
             text: T('Choose the format for your configuration profile:'),
+            secondary_text: T('Note: the file includes the path to your wallpaper image (top bar and GDM background). Personal data such as playback history, monitor size and window state is not exported.'),
             buttons: Gtk.ButtonsType.NONE
         });
 
@@ -2038,14 +2048,14 @@ class BarEnhancedPrefs {
                         };
                         
                         // 1. Export main settings
-                        this._getSortedKeys(this._settings, ['import-export', 'default-font']).forEach(k => {
+                        orderKeys(this._getProfileKeys('org.gnome.shell.extensions.bar-enhanced', this._settings)).forEach(k => {
                             data.main[k] = this._settings.get_value(k).deep_unpack();
                         });
                         
                         // 2. Export Dash to Dock settings
                         try {
                             const dockSettings = this._extension.getSettings('org.gnome.shell.extensions.bar-enhanced.dash-to-dock');
-                            this._getSortedKeys(dockSettings).forEach(k => {
+                            this._getProfileKeys('org.gnome.shell.extensions.bar-enhanced.dash-to-dock', dockSettings).forEach(k => {
                                 data['dash-to-dock'][k] = dockSettings.get_value(k).deep_unpack();
                             });
                         } catch (e) {
@@ -2055,7 +2065,7 @@ class BarEnhancedPrefs {
                         // 3. Export Notification Icons settings
                         try {
                             const niSettings = this._extension.getSettings('org.gnome.shell.extensions.notification-icons');
-                            this._getSortedKeys(niSettings).forEach(k => {
+                            this._getProfileKeys('org.gnome.shell.extensions.notification-icons', niSettings).forEach(k => {
                                 data['notification-icons'][k] = niSettings.get_value(k).deep_unpack();
                             });
                         } catch (e) {
@@ -2065,7 +2075,7 @@ class BarEnhancedPrefs {
                         // 3.5 Export Music Pill and Vitals settings
                         try {
                             const musicSettings = this._extension.getSettings('org.gnome.shell.extensions.dynamic-music-pill');
-                            this._getSortedKeys(musicSettings).forEach(k => {
+                            this._getProfileKeys('org.gnome.shell.extensions.dynamic-music-pill', musicSettings).forEach(k => {
                                 data['dynamic-music-pill'][k] = musicSettings.get_value(k).deep_unpack();
                             });
                         } catch (e) {
@@ -2074,7 +2084,7 @@ class BarEnhancedPrefs {
 
                         try {
                             const vitalsSettings = this._extension.getSettings('org.gnome.shell.extensions.vitals');
-                            this._getSortedKeys(vitalsSettings).forEach(k => {
+                            this._getProfileKeys('org.gnome.shell.extensions.vitals', vitalsSettings).forEach(k => {
                                 data['vitals'][k] = vitalsSettings.get_value(k).deep_unpack();
                             });
                         } catch (e) {
@@ -2088,10 +2098,13 @@ class BarEnhancedPrefs {
                             'touchpad', 'window-state'
                         ];
                         GDM_SUBSCHEMAS.forEach(sub => {
+                            const subSchemaId = 'org.gnome.shell.extensions.bar-enhanced.gdm.' + sub;
+                            if (isSchemaExcludedFromProfile(subSchemaId))
+                                return;
                             try {
-                                const subSettings = this._extension.getSettings('org.gnome.shell.extensions.bar-enhanced.gdm.' + sub);
+                                const subSettings = this._extension.getSettings(subSchemaId);
                                 data.gdm[sub] = {};
-                                this._getSortedKeys(subSettings).forEach(k => {
+                                this._getProfileKeys(subSchemaId, subSettings).forEach(k => {
                                     data.gdm[sub][k] = subSettings.get_value(k).deep_unpack();
                                 });
                             } catch (e) {
@@ -2099,72 +2112,37 @@ class BarEnhancedPrefs {
                             }
                         });
 
-                        content = JSON.stringify(this._sortProfileValue(data), null, 4) + '\n';
+                        // Depth 3 keeps section → (gdm sub-schema →) key order.
+                        content = JSON.stringify(this._sortProfileValue(data, 3), null, 4) + '\n';
                     } else {
-                        // Manual dconf-style generation for reliability
-                        let lines = ['[org.gnome.shell.extensions.bar-enhanced]'];
-                        this._getSortedKeys(this._settings, ['import-export', 'default-font']).forEach(k => {
-                            let val = this._settings.get_value(k).print(true);
-                            lines.push(`${k}=${val}`);
-                        });
+                        // Manual dconf-style generation for reliability. The main
+                        // schema is grouped by feature with `#` headers (ignored by
+                        // the importer and `dconf load`); dark-/light- variants stay
+                        // next to their base key.
+                        const sections = [];
+                        const addSection = (schemaId, settings, categorize = false) => {
+                            const keys = this._getProfileKeys(schemaId, settings);
+                            sections.push(formatTxtSection(schemaId, keys,
+                                k => settings.get_value(k).print(true), { categorize }));
+                        };
+                        addSection('org.gnome.shell.extensions.bar-enhanced', this._settings, true);
 
-                        // Dash to Dock
-                        try {
-                            const dockSettings = this._extension.getSettings('org.gnome.shell.extensions.bar-enhanced.dash-to-dock');
-                            lines.push('\n[org.gnome.shell.extensions.bar-enhanced.dash-to-dock]');
-                            this._getSortedKeys(dockSettings).forEach(k => {
-                                let val = dockSettings.get_value(k).print(true);
-                                lines.push(`${k}=${val}`);
-                            });
-                        } catch (e) {}
-
-                        // Notification Icons
-                        try {
-                            const niSettings = this._extension.getSettings('org.gnome.shell.extensions.notification-icons');
-                            lines.push('\n[org.gnome.shell.extensions.notification-icons]');
-                            this._getSortedKeys(niSettings).forEach(k => {
-                                let val = niSettings.get_value(k).print(true);
-                                lines.push(`${k}=${val}`);
-                            });
-                        } catch (e) {}
-
-                        // GDM settings
-                        const GDM_SUBSCHEMAS = [
-                            'accessibility', 'appearance', 'fonts', 'main', 'misc', 'mouse',
-                            'night-light', 'pointing', 'power', 'sound', 'tools', 'top-bar',
-                            'touchpad', 'window-state'
+                        const optionalSchemas = [
+                            'org.gnome.shell.extensions.bar-enhanced.dash-to-dock',
+                            'org.gnome.shell.extensions.notification-icons',
+                            ...['accessibility', 'appearance', 'fonts', 'main', 'misc', 'mouse',
+                                'night-light', 'pointing', 'power', 'sound', 'tools', 'top-bar',
+                                'touchpad', 'window-state'].map(sub => `org.gnome.shell.extensions.bar-enhanced.gdm.${sub}`),
+                            'org.gnome.shell.extensions.vitals',
+                            'org.gnome.shell.extensions.dynamic-music-pill',
                         ];
-                        GDM_SUBSCHEMAS.forEach(sub => {
+                        optionalSchemas.filter(schemaId => !isSchemaExcludedFromProfile(schemaId)).forEach(schemaId => {
                             try {
-                                const subSettings = this._extension.getSettings('org.gnome.shell.extensions.bar-enhanced.gdm.' + sub);
-                                lines.push(`\n[org.gnome.shell.extensions.bar-enhanced.gdm.${sub}]`);
-                                this._getSortedKeys(subSettings).forEach(k => {
-                                    let val = subSettings.get_value(k).print(true);
-                                    lines.push(`${k}=${val}`);
-                                });
+                                addSection(schemaId, this._extension.getSettings(schemaId));
                             } catch (e) {}
                         });
 
-                        // Vitals & Music Pill
-                        try {
-                            const vitalsSettings = this._extension.getSettings('org.gnome.shell.extensions.vitals');
-                            lines.push('\n[org.gnome.shell.extensions.vitals]');
-                            this._getSortedKeys(vitalsSettings).forEach(k => {
-                                let val = vitalsSettings.get_value(k).print(true);
-                                lines.push(`${k}=${val}`);
-                            });
-                        } catch (e) {}
-
-                        try {
-                            const musicSettings = this._extension.getSettings('org.gnome.shell.extensions.dynamic-music-pill');
-                            lines.push('\n[org.gnome.shell.extensions.dynamic-music-pill]');
-                            this._getSortedKeys(musicSettings).forEach(k => {
-                                let val = musicSettings.get_value(k).print(true);
-                                lines.push(`${k}=${val}`);
-                            });
-                        } catch (e) {}
-
-                        content = lines.join('\n');
+                        content = sections.join('\n\n') + '\n';
                     }
 
                     GLib.file_set_contents(path, content);
@@ -2362,13 +2340,13 @@ class BarEnhancedPrefs {
         if (!mainData) mainData = data;
 
         Object.keys(mainData).forEach(k => {
-            if (allKeys.includes(k) && !PROFILE_IMPORT_SKIP_KEYS.includes(k)) {
+            if (allKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.bar-enhanced', k)) {
                 this._setTypedValue(this._settings, k, mainData[k]);
             }
         });
 
         Object.keys(enhData).forEach(k => {
-            if (allKeys.includes(k) && !PROFILE_IMPORT_SKIP_KEYS.includes(k)) {
+            if (allKeys.includes(k) && !isKeyExcludedFromProfile('org.gnome.shell.extensions.bar-enhanced', k)) {
                 this._setTypedValue(this._settings, k, enhData[k]);
             }
         });
