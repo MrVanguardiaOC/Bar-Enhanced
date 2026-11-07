@@ -1218,6 +1218,7 @@ function getStylesheet(obar, Me) {
     let hAlpha = obar._settings.get_double('halpha');
     let hPad = obar._settings.get_double('hpad');
     let vPad = obar._settings.get_double('vpad');
+    let trilandsJoin = bartype == 'Trilands' && obar._settings.get_boolean('trilands-join');
     let hovereffect = obar._settings.get_boolean('heffect');
     let mfgColor = obar._settings.get_strv('mfgcolor');
     let mfgAlpha = obar._settings.get_double('mfgalpha');
@@ -2167,6 +2168,82 @@ function getStylesheet(obar, Me) {
     // Placeholder for .barEnhanced class
     let barEnhancedClass = '.barEnhanced';
 
+    // Trilands "join groups": each panel box with visible buttons gets the
+    // .be-tri-group class (extension.js setPanelStyle) and is painted as one
+    // surface: island background/gradient, one border and one neon glow.
+    // The container padding moves to the box margin so the box covers exactly
+    // the buttons, keeping the same on-screen position. Empty when disabled.
+    let trilandsJoinStyle = '';
+    if (trilandsJoin) {
+        const inner = r => Math.max(0, r - borderWidth);
+        const groupSel = `#panel${barEnhancedClass}.trilands .be-tri-group`;
+        const groupMargins = (v) => ({
+            left: `${v}px ${hPad}px ${v}px ${vPad + hPad}px`,
+            center: `${v}px ${hPad}px`,
+            right: `${v}px ${vPad + hPad}px ${v}px ${hPad}px`,
+        });
+        const normal = groupMargins(vPad), wmax = groupMargins(marginWMax + vPad);
+        const hoverSel = (state = '') => ['hover', 'focus', 'active', 'checked']
+            .map(p => `#panel${barEnhancedClass}.trilands${state} .be-tri-group .panel-button:${p}`).join(', ');
+        trilandsJoinStyle = `
+        ${groupSel} {
+            ${islandStyle}
+            ${gradientStyle}
+            ${borderStyle}
+            ${radiusStyle}
+            ${neonStyle}
+        }
+        #panel${barEnhancedClass}.trilands #panelLeft.be-tri-group { margin: ${normal.left}; }
+        #panel${barEnhancedClass}.trilands #panelCenter.be-tri-group { margin: ${normal.center}; }
+        #panel${barEnhancedClass}.trilands #panelRight.be-tri-group { margin: ${normal.right}; }
+        ${groupSel} .button-container {
+            padding: 0px;
+            margin: 0px;
+        }
+        ${groupSel} .panel-button {
+            ${candybar ? '' : 'background-color: transparent !important; background-gradient-direction: none;'}
+            border-width: 0px;
+            box-shadow: none !important;
+        }
+        ${groupSel} .button-container:first-child .panel-button {
+            border-radius: ${inner(rTopLeft)}px 0px 0px ${inner(rBottomLeft)}px !important;
+        }
+        ${groupSel} .button-container:last-child .panel-button {
+            border-radius: 0px ${inner(rTopRight)}px ${inner(rBottomRight)}px 0px !important;
+        }
+        ${groupSel} .button-container:first-child:last-child .panel-button {
+            border-radius: ${inner(rTopLeft)}px ${inner(rTopRight)}px ${inner(rBottomRight)}px ${inner(rBottomLeft)}px !important;
+        }
+        ${hoverSel()} {
+            ${btnHoverStyle}
+        }
+
+        #panel${barEnhancedClass}.trilands:windowmax #panelLeft.be-tri-group { margin: ${wmax.left}; }
+        #panel${barEnhancedClass}.trilands:windowmax #panelCenter.be-tri-group { margin: ${wmax.center}; }
+        #panel${barEnhancedClass}.trilands:windowmax #panelRight.be-tri-group { margin: ${wmax.right}; }
+        #panel${barEnhancedClass}.trilands:windowmax .be-tri-group {
+            ${btnBgWMax ? '' : 'background-color: transparent !important; background-gradient-direction: none;'}
+            ${borderWMax ? '' : `border-color: rgba(${bgredwmax},${bggreenwmax},${bgbluewmax},${bgalphaWMax});`}
+            ${neonWMax ? '' : 'box-shadow: none;'}
+        }
+        #panel${barEnhancedClass}.trilands:windowmax .be-tri-group .button-container {
+            padding: 0px;
+            margin: 0px;
+        }
+        ${hoverSel(':windowmax')} {
+            ${wmaxColorStyle}
+            ${wmaxHoverStyle}
+        }
+
+        #panel${barEnhancedClass}.trilands:overview .be-tri-group {
+            ${setOverview ? '' : overviewStyle}
+        }
+        ${hoverSel(':overview')} {
+            ${setOverview ? '' : barHBgOverview}
+        }
+        `;
+    }
+
     // Create Stylesheet string to write to file
     let stylesheet = `
     /* BarEnhanced stylesheet.css
@@ -2357,7 +2434,7 @@ function getStylesheet(obar, Me) {
         #panel${barEnhancedClass}.trilands:windowmax .panel-button:active, #panel${barEnhancedClass}.trilands:windowmax .panel-button:checked {
             ${neonWMax ? '' : 'box-shadow: none;'}
         }
-
+${trilandsJoinStyle}
     `;
 
     // Candybar Styles

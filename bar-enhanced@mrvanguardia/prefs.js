@@ -581,6 +581,11 @@ const ES_MAP = {
     'Reset saved settings for Bar Enhanced and its bundled modules; system themes and GDM files are not removed.': 'Restablece los ajustes guardados de Bar Enhanced y sus módulos; no elimina temas del sistema ni archivos de GDM.',
     'Saved Bar Enhanced and bundled-module settings will be reset. Installed themes, wallpapers, and applied GDM files remain unchanged.': 'Se restablecerán los ajustes de Bar Enhanced y sus módulos. Los temas, fondos y archivos de GDM aplicados no se modifican.',
     'Trilands': 'Trilands',
+    'Join Trilands groups': 'Unir grupos de Trilands',
+    'One continuous surface per group: no gaps, one border and one glow.': 'Una superficie continua por grupo: sin huecos, un solo borde y un solo brillo.',
+    'Islands / Trilands Background': 'Fondo de Islas / Trilands',
+    'Color of the islands; Interface Background is the strip behind them.': 'Color de las islas; el Fondo de la Interfaz es la franja que queda detrás.',
+    'Islands / Trilands Opacity': 'Opacidad de Islas / Trilands',
     'Use this code to share your theme with others.': 'Usa este código para compartir tu tema con otros.',
     'Vertical': 'Vertical',
     'Welcome Message & Logo': 'Mensaje de bienvenida y logo'
@@ -787,6 +792,12 @@ class BarEnhancedPrefs {
         const layoutGroup = new Adw.PreferencesGroup({ title: GLib.markup_escape_text(T('Architecture & Layout'), -1) });
         barPage.add(layoutGroup);
         layoutGroup.add(this.createComboRow('bartype', T('Bar Type'), [['Mainland', T('Mainland')], ['Floating', T('Floating')], ['Trilands', T('Trilands')], ['Islands', T('Islands')]]));
+        const joinRow = this.createSwitchRow('trilands-join', T('Join Trilands groups'),
+            T('One continuous surface per group: no gaps, one border and one glow.'));
+        const syncJoinRow = () => joinRow.set_sensitive(this._settings.get_string('bartype') === 'Trilands');
+        syncJoinRow();
+        this._connectSettings('changed::bartype', syncJoinRow);
+        layoutGroup.add(joinRow);
         layoutGroup.add(this.createComboRow('position', T('Edge Alignment'), [['Top', T('Top')], ['Bottom', T('Bottom')]]));
         layoutGroup.add(this.createSwitchRow('set-notif-position', T('Sync Notification Position')));
         layoutGroup.add(this.createScaleRow('height', T('Bar Vertical Height'), 10, 100));
@@ -821,6 +832,10 @@ class BarEnhancedPrefs {
         cGroup.add(this.createScaleRow('fgalpha', T('Foreground Opacity'), 0, 1, 0.01));
         const bgRow = new Adw.ActionRow({ title: T('Interface Background') }); bgRow.add_suffix(this.createColorButton(window, 'bgcolor')); cGroup.add(bgRow);
         cGroup.add(this.createScaleRow('bgalpha', T('Background Opacity'), 0, 1, 0.01));
+        const islandsRow = new Adw.ActionRow({ title: T('Islands / Trilands Background'), subtitle: T('Color of the islands; Interface Background is the strip behind them.') });
+        islandsRow.add_suffix(this.createColorButton(window, 'iscolor'));
+        cGroup.add(islandsRow);
+        cGroup.add(this.createScaleRow('isalpha', T('Islands / Trilands Opacity'), 0, 1, 0.01));
         const boxRow = new Adw.ActionRow({ title: T('Box / Sidebar Color') }); boxRow.add_suffix(this.createColorButton(window, 'boxcolor')); cGroup.add(boxRow);
 
         // Selector de Fuente en Estética
@@ -897,7 +912,7 @@ class BarEnhancedPrefs {
         const hRow = new Adw.ActionRow({ title: T('Interaction Color') }); hRow.add_suffix(this.createColorButton(window, 'hcolor')); hGroup.add(hRow);
         hGroup.add(this.createScaleRow('halpha', T('Focus Opacity'), 0, 1, 0.01));
         hGroup.add(this.createSwitchRow('heffect', T('Highlight Outline Effect')));
-        hGroup.add(this.createScaleRow('hpad', T('Horizontal Spacing'), 0, 30, 0.5));
+        hGroup.add(this.createScaleRow('hpad', T('Horizontal Spacing'), 0, 30, 1));
         hGroup.add(this.createScaleRow('vpad', T('Vertical Spacing'), 0, 20, 0.5));
 
         // --- BORDERS PAGE ---

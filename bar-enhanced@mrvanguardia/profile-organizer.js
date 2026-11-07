@@ -11,7 +11,7 @@ const MAIN_CATEGORIES = [
     ['Modules', /^(bluetooth-battery|vitals|music-pill|dash-to-dock|notif-icons|hydro-widgets)-enabled$|^(immersive-music-theme|show-dashboard)$/],
     ['Hydro Widgets', /^hydro-/],
     ['Maximized Window', /-wmax$|^wmax/],
-    ['Top Bar: Layout', /^(bartype|position|monitors|height|margin|set-bottom-margin|bottom-margin|hpad|vpad|set-fullscreen|fitts-widgets|monitor-(height|width)|set-overview|set-notifications|set-notif-position)$|^(width|radius)-/],
+    ['Top Bar: Layout', /^(bartype|trilands-join|position|monitors|height|margin|set-bottom-margin|bottom-margin|hpad|vpad|set-fullscreen|fitts-widgets|monitor-(height|width)|set-overview|set-notifications|set-notif-position)$|^(width|radius)-/],
     ['Top Bar: Colors', /^(fgcolor|fgalpha|bgcolor2?|bgalpha2?|gradient|gradient-direction|iscolor|isalpha|boxcolor|boxalpha|autofg-bar)$/],
     ['Top Bar: Highlight', /^(hcolor|halpha|heffect|autohg-bar)$/],
     ['Top Bar: Border & Shadow', /^(shadow|shcolor|shalpha|bordertype|bradius|bwidth|bcolor|balpha|neon|neon-intensity)$/],

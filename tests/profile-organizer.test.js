@@ -13,6 +13,7 @@ assert(sorted.join() === 'bgcolor,dark-bgcolor,light-bgcolor,candy2,candy10',
 assert(categorizeKey('dark-bgcolor') === 'Top Bar: Colors', 'dark variants share the base key category');
 assert(categorizeKey('bgcolor-wmax') === 'Maximized Window', 'wmax keys must not fall into bar colors');
 assert(categorizeKey('hydro-clock-x') === 'Hydro Widgets', 'hydro keys are grouped');
+assert(categorizeKey('trilands-join') === 'Top Bar: Layout', 'trilands-join sits next to bartype in the layout section');
 assert(categorizeKey('totally-new-key') === 'Other', 'unknown keys fall back to Other');
 
 const keys = ['bgcolor', 'hydro-clock-x', 'candy1', 'totally-new-key', 'bartype'];
@@ -40,7 +41,7 @@ for (const key of ['pause-reload', 'import-export', 'reloadstyle', 'removestyle'
     'default-font', 'pywal-backup', 'yaru-gtk-backup', 'yaru-icon-backup'])
     assert(isKeyExcludedFromProfile(MAIN, key), `${key} must not be exported`);
 // The features themselves stay in the theme; only their machine-local backups are dropped.
-for (const key of ['pywal-sync', 'set-yarutheme'])
+for (const key of ['pywal-sync', 'set-yarutheme', 'trilands-join'])
     assert(!isKeyExcludedFromProfile(MAIN, key), `${key} is a theme setting and must be exported`);
 assert(isKeyExcludedFromProfile('org.gnome.shell.extensions.dynamic-music-pill', 'playback-history'), 'playback history is personal');
 assert(isKeyExcludedFromProfile('org.gnome.shell.extensions.dynamic-music-pill', 'has-seen-first-hint'), 'first-hint flag is personal');

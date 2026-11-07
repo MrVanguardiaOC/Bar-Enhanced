@@ -1174,6 +1174,7 @@ export default class BarEnhanced extends Extension {
             panel.add_style_class_name('trilands');
         else
             panel.remove_style_class_name('trilands');
+        const joinTrilands = bartype == 'Trilands' && this._settings.get_boolean('trilands-join');
 
         let i = 0, idx, isFirst, firstIdx, lastIdx;
         for (const box of this.panelBoxes) {
@@ -1228,6 +1229,13 @@ export default class BarEnhanced extends Extension {
                     }
                 }
             }
+
+            // "Join Trilands groups": only boxes with a visible button are
+            // painted as one group, so an empty box never draws a stray border.
+            if (joinTrilands && !isFirst)
+                box.add_style_class_name('be-tri-group');
+            else
+                box.remove_style_class_name('be-tri-group');
         }
     }
 
@@ -1531,7 +1539,7 @@ export default class BarEnhanced extends Extension {
         this.setPanelStyle(null, key);
         if (['position', 'height', 'margin', 'bottom-margin', 'set-bottom-margin',
             'set-overview', 'set-fullscreen', 'wmax-hbarhint', 'border-wmax',
-            'theme-app-grid'].includes(key))
+            'theme-app-grid', 'trilands-join'].includes(key))
             StyleSheets.reloadStyle(this, this);
     }
 
@@ -3046,6 +3054,8 @@ export default class BarEnhanced extends Extension {
         panel.remove_style_class_name('barEnhanced');
         panel.remove_style_class_name('candybar');
         panel.remove_style_class_name('trilands');
+        for (const box of this.panelBoxes ?? [])
+            box.remove_style_class_name('be-tri-group');
         // Reset left padding widget into DateMenu button
         if (this.dateMenuLeftPadWidget) {
             this.dateMenuBtnBox.insert_child_at_index(this.dateMenuLeftPadWidget, 0);

@@ -11,6 +11,11 @@
       <summary>Type of Top Bar</summary>
       <description>Type of Top Bar.</description>
     </key>
+    <key type="b" name="trilands-join">
+      <default>false</default>
+      <summary>Join Trilands groups</summary>
+      <description>In Trilands, draw each group of buttons as one continuous surface: no horizontal padding between buttons, one border and one neon glow around the group.</description>
+    </key>
     <key type="s" name="position">
       <default>"Top"</default>
       <summary>Position of Top Bar</summary>
