@@ -49,6 +49,7 @@ XDG_DATA_HOME="$RUNTIME_DIR" gjs -m "$ROOT_DIR/tests/flatpak-overrides.test.js"
 GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$SCHEMA_DIR" gjs -m "$ROOT_DIR/tests/schema-contract.test.js"
 GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$SCHEMA_DIR" gjs -m "$ROOT_DIR/tests/auto-themes.test.js"
 GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$SCHEMA_DIR" gjs -m "$ROOT_DIR/tests/gdm-image-security.test.js"
+GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR="$SCHEMA_DIR" gjs -m "$ROOT_DIR/tests/export-to-code.test.js"
 node "$ROOT_DIR/tests/focus-glow.test.js"
 node "$ROOT_DIR/tests/quick-settings-arrows.test.js"
 node "$ROOT_DIR/tests/dashboard-toggle.test.js"
@@ -539,7 +540,7 @@ if ! rg -q "dockEnum\('transparency-mode'.*" "$EXTENSION_DIR/prefs.js" || ! rg -
     exit 1
 fi
 
-if ! rg -q '_getSortedKeys\(' "$EXTENSION_DIR/prefs.js" || ! rg -q '_sortProfileValue\(data\)' "$EXTENSION_DIR/prefs.js"; then
+if ! rg -q '_getProfileKeys\(' "$EXTENSION_DIR/prefs.js" || ! rg -q '\.sort\(compareKeys\)' "$EXTENSION_DIR/prefs.js" || ! rg -q '_sortProfileValue\(data' "$EXTENSION_DIR/prefs.js"; then
     echo 'Profile exports must sort settings within every section deterministically.' >&2
     exit 1
 fi

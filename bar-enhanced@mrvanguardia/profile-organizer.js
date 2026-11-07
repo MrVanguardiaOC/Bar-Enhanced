@@ -132,3 +132,15 @@ export function formatTxtSection(section, keys, printValue, options) {
     }
     return lines.join('\n');
 }
+
+// Data for "Export to Code": `keys` must already be filtered with
+// isKeyExcludedFromProfile (prefs.js passes _getProfileKeys). Palette and
+// candy colors go to `enhanced`, the rest to `main`, as the importer expects.
+export function buildCodeProfile(keys, getValue) {
+    const data = { main: {}, enhanced: {} };
+    for (const key of keys) {
+        const target = /^(palette|count|candy)/.test(key) ? data.enhanced : data.main;
+        target[key] = getValue(key);
+    }
+    return data;
+}

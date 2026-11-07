@@ -32,7 +32,7 @@ import { fillVitalsPreferences } from './vitals-prefs.js';
 import { fillBluetoothBatteryPreferences } from './bluetooth-battery-prefs.js';
 import { fillHydroWidgetsPreferences } from './hydro-widgets-prefs.js';
 import { openWallpaperStoreModal } from './wallpaper-store-prefs.js';
-import { formatTxtSection, compareKeys, orderKeys, isKeyExcludedFromProfile, isSchemaExcludedFromProfile } from './profile-organizer.js';
+import { buildCodeProfile, formatTxtSection, compareKeys, orderKeys, isKeyExcludedFromProfile, isSchemaExcludedFromProfile } from './profile-organizer.js';
 
 Gio._promisify(Gio.File.prototype, 'query_info_async', 'query_info_finish');
 Gio._promisify(Gio.File.prototype, 'make_directory_async', 'make_directory_finish');
@@ -1772,12 +1772,6 @@ class BarEnhancedPrefs {
         }
     }
 
-    _getSortedKeys(settings, excludedKeys = []) {
-        return settings.list_keys()
-            .filter(key => !excludedKeys.includes(key))
-            .sort(compareKeys);
-    }
-
     // Keys that belong in an exported profile (no personal or internal data).
     _getProfileKeys(schemaId, settings) {
         return settings.list_keys()
@@ -2220,17 +2214,8 @@ class BarEnhancedPrefs {
 
     exportToCode(window) {
         try {
-            let data = { main: {}, enhanced: {} };
-            const allKeys = this._getSortedKeys(this._settings);
-            allKeys.forEach(k => {
-                if (['import-export', 'default-font'].includes(k)) return;
-                const val = this._settings.get_value(k).deep_unpack();
-                if (k.startsWith('palette') || k.startsWith('count') || k.startsWith('candy')) {
-                    data.enhanced[k] = val;
-                } else {
-                    data.main[k] = val;
-                }
-            });
+            const keys = this._getProfileKeys('org.gnome.shell.extensions.bar-enhanced', this._settings);
+            const data = buildCodeProfile(keys, k => this._settings.get_value(k).deep_unpack());
 
             const json = JSON.stringify(this._sortProfileValue(data));
             const bytes = new TextEncoder().encode(json);
