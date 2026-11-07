@@ -36,7 +36,7 @@ const cbFun = (d, c) => {
 };
 
 export const Values = GObject.registerClass({
-       GTypeName: 'Values',
+       GTypeName: 'BarEnhancedVitalsValues',
 }, class Values extends GObject.Object {
 
     _init(settings, sensorIcons) {

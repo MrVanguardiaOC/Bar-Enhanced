@@ -21,7 +21,7 @@ import * as MenuItem from './menuItem.js';
 let vitalsMenu;
 
 export var VitalsMenuButton = GObject.registerClass({
-    GTypeName: 'VitalsMenuButton',
+    GTypeName: 'BarEnhancedVitalsMenuButton',
 }, class VitalsMenuButton extends PanelMenu.Button {
     _init(extensionObject) {
         super._init(Clutter.ActorAlign.FILL);
@@ -943,7 +943,7 @@ export default class VitalsExtension extends Extension {
     enable() {
         vitalsMenu = new VitalsMenuButton(this);
         let position = vitalsMenu._positionInPanel();
-        Main.panel.addToStatusArea('vitalsMenu', vitalsMenu, position[1], position[0]);
+        Main.panel.addToStatusArea('barEnhancedVitalsMenu', vitalsMenu, position[1], position[0]);
     }
 
     disable() {

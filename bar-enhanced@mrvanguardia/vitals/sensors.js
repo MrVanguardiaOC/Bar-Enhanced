@@ -39,7 +39,7 @@ try {
 };
 
 export const Sensors = GObject.registerClass({
-    GTypeName: 'Sensors',
+    GTypeName: 'BarEnhancedVitalsSensors',
 }, class Sensors extends GObject.Object {
     _init(settings, sensorIcons) {
         this._settings = settings;
