@@ -3,7 +3,7 @@
  * Copyright 2008 Nick Rabinowitz
  * 
  * Ported to node.js by Olivier Lesnicki (https://github.com/olivierlesnicki/quantize)
- * Modified for pixel count by neuromorph (https://github.com/mrvanguardia/bar-enhanced)
+ * Modified for pixel count by neuromorph (https://github.com/MrVanguardiaOC/Bar-Enhanced)
  *  
  * Licensed under the MIT license: http://www.opensource.org/licenses/mit-license.php
  */

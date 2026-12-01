@@ -15,7 +15,7 @@ export class LyricsClient {
     );
     this._session = new Soup.Session();
     // lrclib asks API clients to identify themselves.
-    this._session.user_agent = 'Bar-Enhanced (https://github.com/MrVanguardia/Bar-Enhanced)';
+    this._session.user_agent = 'Bar-Enhanced (https://github.com/MrVanguardiaOC/Bar-Enhanced)';
   }
 
 

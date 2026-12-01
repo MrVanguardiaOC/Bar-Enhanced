@@ -14,7 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  *
  * SPDX-License-Identifier: GPL-2.0-or-later
- * Author: MrVanguardia
+ * Author: MrVanguardiaOC
  * Based on Open Bar by neuromorph
  */
 
@@ -2043,7 +2043,7 @@ class BarEnhancedPrefs {
                     if (isJson) {
                         let data = {
                             metadata: {
-                                author: 'MrVanguardia',
+                                author: 'MrVanguardiaOC',
                                 version: '2.0',
                                 created: new Date().toISOString(),
                                 engine: 'Bar Enhanced'

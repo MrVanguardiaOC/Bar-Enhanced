@@ -1,9 +1,9 @@
 # Contributors
 
-Bar Enhanced is maintained by **MrVanguardia** and incorporates the fantastic work of the open-source community.
+Bar Enhanced is maintained by **MrVanguardiaOC** and incorporates the fantastic work of the open-source community.
 
 ### Core Developer & Maintainer
-- **MrVanguardia**
+- **MrVanguardiaOC**
   - Architecture, Glassmorphism UI/UX design, integration, and central logic development.
 
 ### Community Authors (Integrated Projects)

@@ -2,17 +2,17 @@
 # Bar Enhanced (GNOME 50/51 Extension)
 
 <p align="center">
-  <a href="https://github.com/MrVanguardia/Bar-Enhanced/stargazers">
-    <img src="https://img.shields.io/github/stars/MrVanguardia/Bar-Enhanced?style=for-the-badge&color=4CAF50&logo=github" alt="Stars" />
+  <a href="https://github.com/MrVanguardiaOC/Bar-Enhanced/stargazers">
+    <img src="https://img.shields.io/github/stars/MrVanguardiaOC/Bar-Enhanced?style=for-the-badge&color=4CAF50&logo=github" alt="Stars" />
   </a>
-  <a href="https://github.com/MrVanguardia/Bar-Enhanced/network/members">
-    <img src="https://img.shields.io/github/forks/MrVanguardia/Bar-Enhanced?style=for-the-badge&color=2196F3&logo=github" alt="Forks" />
+  <a href="https://github.com/MrVanguardiaOC/Bar-Enhanced/network/members">
+    <img src="https://img.shields.io/github/forks/MrVanguardiaOC/Bar-Enhanced?style=for-the-badge&color=2196F3&logo=github" alt="Forks" />
   </a>
-  <a href="https://github.com/MrVanguardia/Bar-Enhanced/issues">
-    <img src="https://img.shields.io/github/issues/MrVanguardia/Bar-Enhanced?style=for-the-badge&color=F44336&logo=github" alt="Issues" />
+  <a href="https://github.com/MrVanguardiaOC/Bar-Enhanced/issues">
+    <img src="https://img.shields.io/github/issues/MrVanguardiaOC/Bar-Enhanced?style=for-the-badge&color=F44336&logo=github" alt="Issues" />
   </a>
-  <a href="https://github.com/MrVanguardia/Bar-Enhanced/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/MrVanguardia/Bar-Enhanced?style=for-the-badge&color=FF9800" alt="License" />
+  <a href="https://github.com/MrVanguardiaOC/Bar-Enhanced/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/MrVanguardiaOC/Bar-Enhanced?style=for-the-badge&color=FF9800" alt="License" />
   </a>
   <a href="https://extensions.gnome.org/">
     <img src="https://img.shields.io/badge/GNOME-50%20%7C%2051-4A154B?style=for-the-badge&logo=gnome" alt="GNOME Shell" />
@@ -20,10 +20,10 @@
   <br/>
   <img src="https://img.shields.io/badge/Platform-Linux-000000?style=for-the-badge&logo=linux&logoColor=white" alt="Platform Linux" />
   <img src="https://img.shields.io/badge/Made%20with-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
-  <a href="https://github.com/MrVanguardia/Bar-Enhanced/commits/main">
-    <img src="https://img.shields.io/github/last-commit/MrVanguardia/Bar-Enhanced?style=for-the-badge&color=8E44AD" alt="Last Commit" />
+  <a href="https://github.com/MrVanguardiaOC/Bar-Enhanced/commits/main">
+    <img src="https://img.shields.io/github/last-commit/MrVanguardiaOC/Bar-Enhanced?style=for-the-badge&color=8E44AD" alt="Last Commit" />
   </a>
-  <a href="https://github.com/MrVanguardia/Bar-Enhanced/pulls">
+  <a href="https://github.com/MrVanguardiaOC/Bar-Enhanced/pulls">
     <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=for-the-badge&logo=git" alt="PRs Welcome" />
   </a>
   <a>
@@ -34,7 +34,7 @@
 
 **Bar Enhanced** is a premium GNOME Shell extension designed for high-end desktop customization. It transforms the standard GNOME interface into a balanced, professional environment with modern visual controls, adaptive theming, and an intuitive user experience.
 
-Developed and maintained by **MrVanguardia**, this project is an advanced evolution of the original **Open Bar** extension, preserving its legacy while introducing state-of-the-art features and a modern architectural approach.
+Developed and maintained by **MrVanguardiaOC**, this project is an advanced evolution of the original **Open Bar** extension, preserving its legacy while introducing state-of-the-art features and a modern architectural approach.
 
 ## 🙏 Acknowledgments
 This project is built upon the solid foundation of **Open Bar**, originally created by **neuromorph**. We express our deep gratitude to the original author for their innovative work which made this enhanced version possible.
@@ -179,7 +179,7 @@ To install **Bar Enhanced** correctly, you must clone the repository and then mo
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/MrVanguardia/Bar-Enhanced.git
+   git clone https://github.com/MrVanguardiaOC/Bar-Enhanced.git
    ```
 2. **Install the extension:**
    ```bash
@@ -281,7 +281,7 @@ an independently installed Dash to Dock or Ubuntu Dock.
 
 ## 📜 License
 This program is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License version 3 (GPL-3.0)**.
-* **Bar Enhanced:** Copyright (C) 2024-2026 MrVanguardia.
+* **Bar Enhanced:** Copyright (C) 2024-2026 MrVanguardiaOC.
 * **Original core logic:** Copyright (C) neuromorph.
 * **Dash to Dock components:** Copyright (C) Michele G.
 * **Dynamic Music Pill components:** Copyright (C) Andbal23.
@@ -296,4 +296,4 @@ This program is free software: you can redistribute it and/or modify it under th
 - [📋 Theme Vanguard Gold](Vanguard%20Gold%20Theme.txt)
 
 ---
-*Love the project? Give it a ⭐ on [GitHub](https://github.com/MrVanguardia/Bar-Enhanced) and share your rice!*
+*Love the project? Give it a ⭐ on [GitHub](https://github.com/MrVanguardiaOC/Bar-Enhanced) and share your rice!*

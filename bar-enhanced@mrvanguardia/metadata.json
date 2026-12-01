@@ -8,7 +8,7 @@
   "name": "Bar Enhanced",
   "settings-schema": "org.gnome.shell.extensions.bar-enhanced",
   "shell-version": ["49","50", "51"],
-  "url": "https://github.com/mrvanguardia/bar-enhanced",
+  "url": "https://github.com/MrVanguardiaOC/Bar-Enhanced",
   "uuid": "bar-enhanced@mrvanguardia",
   "version": 53,
   "version-name": "4.8.2"
